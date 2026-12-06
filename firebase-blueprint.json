@@ -1,0 +1,220 @@
+{
+  "entities": {
+    "ArtistProfile": {
+      "title": "ArtistProfile",
+      "description": "Profil de l'artiste propriétaire de la plateforme musicale Bingwa Muzika",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Identifiant UID Firebase Auth de l'utilisateur"
+        },
+        "stageName": {
+          "type": "string",
+          "description": "Nom de scène affiché sur les cartes promo"
+        },
+        "bio": {
+          "type": "string",
+          "description": "Courte présentation de l'artiste"
+        },
+        "defaultShareTagline": {
+          "type": "string",
+          "description": "Message d'accroche par défaut lors du partage"
+        },
+        "avatarUri": {
+          "type": "string",
+          "description": "URI locale éventuelle de la photo de profil"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de création (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de mise à jour (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "stageName",
+        "bio",
+        "defaultShareTagline",
+        "avatarUri",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Song": {
+      "title": "Song",
+      "description": "Chanson créée ou importée dans Bingwa Muzika pour écoute et partage",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Identifiant UID du créateur"
+        },
+        "title": {
+          "type": "string",
+          "description": "Titre du morceau"
+        },
+        "artistName": {
+          "type": "string",
+          "description": "Nom de l'artiste"
+        },
+        "genre": {
+          "type": "string",
+          "description": "Style musical du morceau"
+        },
+        "promoMessage": {
+          "type": "string",
+          "description": "Message personnel accompagnant la carte promo"
+        },
+        "shareLink": {
+          "type": "string",
+          "description": "Lien d'écoute ou de partage"
+        },
+        "coverPreset": {
+          "type": "string",
+          "enum": ["acoustic", "electric", "studio", "custom"],
+          "description": "Thème visuel de pochette ou image personnalisée"
+        },
+        "localCoverUri": {
+          "type": "string",
+          "description": "URI locale de la pochette choisie"
+        },
+        "localAudioUri": {
+          "type": "string",
+          "description": "URI locale du fichier audio importé"
+        },
+        "audioFileName": {
+          "type": "string",
+          "description": "Nom du fichier audio importé"
+        },
+        "durationMs": {
+          "type": "integer",
+          "description": "Durée de la piste audio en millisecondes"
+        },
+        "shareCount": {
+          "type": "integer",
+          "description": "Nombre de partages effectués"
+        },
+        "playCount": {
+          "type": "integer",
+          "description": "Nombre d'écoutes enregistrées"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "shared"],
+          "description": "Statut de diffusion du morceau"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de création (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de mise à jour (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "artistName",
+        "genre",
+        "promoMessage",
+        "shareLink",
+        "coverPreset",
+        "localCoverUri",
+        "localAudioUri",
+        "audioFileName",
+        "durationMs",
+        "shareCount",
+        "playCount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ListenerFeedback": {
+      "title": "ListenerFeedback",
+      "description": "Retour d'écoute enregistré pour un morceau partagé",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Identifiant UID du propriétaire du morceau"
+        },
+        "songId": {
+          "type": "string",
+          "description": "Identifiant de la chanson associée"
+        },
+        "listenerName": {
+          "type": "string",
+          "description": "Nom du proche ou auditeur"
+        },
+        "channel": {
+          "type": "string",
+          "description": "Canal de partage (WhatsApp, Instagram, Messages, Studio)"
+        },
+        "reaction": {
+          "type": "string",
+          "enum": ["fire", "heart", "headphones", "star"],
+          "description": "Réaction principale"
+        },
+        "comment": {
+          "type": "string",
+          "description": "Commentaire laissé sur le titre"
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Note d'appréciation de 1 à 5"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de création (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de mise à jour (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "songId",
+        "listenerName",
+        "channel",
+        "reaction",
+        "comment",
+        "rating",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/ArtistProfile"
+      },
+      "description": "Profil privé de l'artiste authentifié"
+    },
+    "/users/{userId}/songs/{songId}": {
+      "schema": {
+        "$ref": "#/entities/Song"
+      },
+      "description": "Chansons et métadonnées promo de l'artiste"
+    },
+    "/users/{userId}/songs/{songId}/feedback/{feedbackId}": {
+      "schema": {
+        "$ref": "#/entities/ListenerFeedback"
+      },
+      "description": "Retours d'écoute associés à une chanson"
+    }
+  }
+}

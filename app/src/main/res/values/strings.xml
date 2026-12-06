@@ -1,0 +1,48 @@
+<resources>
+    <string name="app_name">Bingwa Muzika</string>
+    <string name="app_tagline">Préparez, écoutez et partagez votre nouvelle chanson</string>
+    <string name="auth_welcome_title">Votre plateforme musicale de lancement</string>
+    <string name="auth_welcome_subtitle">Importez votre morceau, créez une carte promo percutante, partagez avec vos proches et suivez leurs retours d\'écoute.</string>
+    <string name="auth_sign_in_google">Se connecter avec Google</string>
+    <string name="auth_sign_in_loading">Connexion en cours…</string>
+    <string name="auth_sign_out">Déconnexion</string>
+
+    <string name="nav_studio">Plateforme</string>
+    <string name="nav_share">Partager</string>
+    <string name="nav_feedback">Retours</string>
+
+    <string name="action_new_song">Nouvelle chanson</string>
+    <string name="action_edit_song">Modifier</string>
+    <string name="action_delete_song">Supprimer</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_share_promo_card">Carte promo</string>
+    <string name="action_share_audio">Fichier audio</string>
+    <string name="action_share_link">Lien &amp; texte</string>
+    <string name="action_add_feedback">Ajouter un retour</string>
+    <string name="action_import_audio">Importer un audio (MP3, WAV, M4A)</string>
+    <string name="action_generate_sample_audio">Créer un aperçu guitare</string>
+    <string name="action_pick_cover">Choisir ma photo</string>
+    <string name="action_edit_profile">Profil artiste</string>
+
+    <string name="label_song_title">Titre de la chanson</string>
+    <string name="label_artist_name">Nom de l\'artiste</string>
+    <string name="label_genre">Style musical</string>
+    <string name="label_promo_message">Message de lancement</string>
+    <string name="label_share_link">Lien d\'écoute (optionnel)</string>
+    <string name="label_cover_art">Pochette du morceau</string>
+    <string name="label_audio_file">Piste audio</string>
+
+    <string name="label_listener_name">Nom de l\'auditeur</string>
+    <string name="label_channel">Canal d\'envoi</string>
+    <string name="label_comment">Retour ou commentaire</string>
+
+    <string name="empty_songs_title">Aucune chanson pour l\'instant</string>
+    <string name="empty_songs_subtitle">Ajoutez votre nouveau morceau pour l\'écouter dans le lecteur et générer votre carte promo.</string>
+    <string name="empty_feedback_title">Aucun retour d\'écoute</string>
+    <string name="empty_feedback_subtitle">Partagez votre titre puis notez ici les réactions de vos proches et auditeurs.</string>
+
+    <string name="status_draft">Brouillon</string>
+    <string name="status_shared">Partagé</string>
+</resources>

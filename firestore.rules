@@ -1,0 +1,173 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidArtistProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.stageName is string && data.stageName.size() >= 1 && data.stageName.size() <= 80 &&
+             data.bio is string && data.bio.size() <= 300 &&
+             data.defaultShareTagline is string && data.defaultShareTagline.size() <= 200 &&
+             data.avatarUri is string && data.avatarUri.size() <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSong(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.artistName is string && data.artistName.size() >= 1 && data.artistName.size() <= 80 &&
+             data.genre is string && data.genre.size() >= 1 && data.genre.size() <= 40 &&
+             data.promoMessage is string && data.promoMessage.size() <= 400 &&
+             data.shareLink is string && data.shareLink.size() <= 300 &&
+             data.coverPreset in ['acoustic', 'electric', 'studio', 'custom'] &&
+             data.localCoverUri is string && data.localCoverUri.size() <= 500 &&
+             data.localAudioUri is string && data.localAudioUri.size() <= 500 &&
+             data.audioFileName is string && data.audioFileName.size() <= 180 &&
+             data.durationMs is int && data.durationMs >= 0 && data.durationMs <= 86400000 &&
+             data.shareCount is int && data.shareCount >= 0 && data.shareCount <= 10000000 &&
+             data.playCount is int && data.playCount >= 0 && data.playCount <= 10000000 &&
+             data.status in ['draft', 'shared'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFeedback(data, songId) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.songId is string && data.songId == songId && data.songId.size() <= 128 &&
+             data.listenerName is string && data.listenerName.size() >= 1 && data.listenerName.size() <= 60 &&
+             data.channel is string && data.channel.size() >= 1 && data.channel.size() <= 30 &&
+             data.reaction in ['fire', 'heart', 'headphones', 'star'] &&
+             data.comment is string && data.comment.size() >= 1 && data.comment.size() <= 400 &&
+             data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'stageName', 'bio', 'defaultShareTagline',
+                         'avatarUri', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'stageName', 'bio', 'defaultShareTagline',
+                         'avatarUri', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidArtistProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidArtistProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'stageName', 'bio', 'defaultShareTagline', 'avatarUri', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /songs/{songId} {
+        allow get: if isOwner(userId) && isValidId(songId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(songId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'artistName', 'genre', 'promoMessage',
+                           'shareLink', 'coverPreset', 'localCoverUri', 'localAudioUri',
+                           'audioFileName', 'durationMs', 'shareCount', 'playCount',
+                           'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'artistName', 'genre', 'promoMessage',
+                           'shareLink', 'coverPreset', 'localCoverUri', 'localAudioUri',
+                           'audioFileName', 'durationMs', 'shareCount', 'playCount',
+                           'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSong(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(songId) &&
+                         isValidSong(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'title', 'artistName', 'genre', 'promoMessage', 'shareLink',
+                             'coverPreset', 'localCoverUri', 'localAudioUri',
+                             'audioFileName', 'durationMs', 'status', 'updatedAt'
+                           ]) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'shareCount', 'status', 'updatedAt'
+                           ]) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'playCount', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(songId);
+
+        match /feedback/{feedbackId} {
+          allow get: if isOwner(userId) && isValidId(songId) && isValidId(feedbackId);
+          allow list: if isOwner(userId);
+
+          allow create: if isOwner(userId) &&
+                           isValidId(songId) &&
+                           isValidId(feedbackId) &&
+                           incoming().keys().hasAll([
+                             'userId', 'songId', 'listenerName', 'channel',
+                             'reaction', 'comment', 'rating', 'createdAt', 'updatedAt'
+                           ]) &&
+                           incoming().keys().hasOnly([
+                             'userId', 'songId', 'listenerName', 'channel',
+                             'reaction', 'comment', 'rating', 'createdAt', 'updatedAt'
+                           ]) &&
+                           isValidFeedback(incoming(), songId) &&
+                           exists(/databases/$(database)/documents/users/$(userId)/songs/$(songId));
+
+          allow update: if isOwner(userId) &&
+                           isValidId(songId) &&
+                           isValidId(feedbackId) &&
+                           isValidFeedback(incoming(), songId) &&
+                           incoming().userId == existing().userId &&
+                           incoming().songId == existing().songId &&
+                           incoming().createdAt == existing().createdAt &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'listenerName', 'channel', 'reaction', 'comment', 'rating', 'updatedAt'
+                           ]);
+
+          allow delete: if isOwner(userId) && isValidId(songId) && isValidId(feedbackId);
+        }
+      }
+    }
+  }
+}

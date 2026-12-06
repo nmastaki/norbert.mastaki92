@@ -1,0 +1,6 @@
+{
+  "name": "Bingwa Muzika",
+  "description": "Application Android pour écouter, présenter et partager votre nouvelle chanson avec carte promo et retours d'écoute.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
